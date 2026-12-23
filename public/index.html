@@ -32,7 +32,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 36px; }
 body {
   background: var(--yellow);
   color: var(--ink);
-  font: 400 16px/1.55 var(--body);
+  font: 400 20px/1.6 var(--body);
   -webkit-font-smoothing: antialiased;
   padding-bottom: 130px;
 }
@@ -47,20 +47,20 @@ h1, h2, h3 {
   letter-spacing: -0.025em;
   text-wrap: balance;
 }
-h1 { font-size: clamp(2.75rem, 6.2vw, 5.1rem); line-height: 0.98; max-width: 15ch; }
-h2 { font-size: clamp(2rem, 4vw, 3.2rem); line-height: 1.05; margin-bottom: 14px; max-width: 22ch; }
-h3 { font-size: 1.3rem; line-height: 1.25; margin-bottom: 8px; }
+h1 { font-size: clamp(3.4rem, 7.6vw, 6rem); line-height: 0.98; max-width: 15ch; }
+h2 { font-size: clamp(2.5rem, 5vw, 4rem); line-height: 1.05; margin-bottom: 14px; max-width: 22ch; }
+h3 { font-size: 1.6rem; line-height: 1.25; margin-bottom: 8px; }
 p { max-width: 62ch; text-wrap: pretty; }
 
 code, pre { font-family: var(--mono); }
 code {
-  font-size: 0.86em;
+  font-size: 0.9em;
   background: var(--pale);
   color: var(--ink);
   padding: 0.12em 0.36em;
   border-radius: 4px;
 }
-pre code { background: none; padding: 0; color: inherit; font-size: 13px; }
+pre code { background: none; padding: 0; color: inherit; font-size: 15px; }
 .container { width: min(1160px, calc(100% - 48px)); margin-inline: auto; }
 
 .skip-link {
@@ -83,7 +83,7 @@ pre code { background: none; padding: 0; color: inherit; font-size: 13px; }
   gap: 10px;
   color: var(--ink);
   text-decoration: none;
-  font: 800 22px/1 var(--display);
+  font: 800 24px/1 var(--display);
   letter-spacing: -0.03em;
 }
 .wordmark:hover { text-decoration: none; }
@@ -113,18 +113,18 @@ pre code { background: none; padding: 0; color: inherit; font-size: 13px; }
 }
 .hero h1 em { font-style: normal; color: var(--blue); }
 .h1-tail { white-space: nowrap; }
-.hero-copy { font-size: 18px; color: var(--ink-2); margin-top: 22px; }
+.hero-copy { font-size: 22px; color: var(--ink-2); margin-top: 22px; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
 .button {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 14px 22px;
+  padding: 15px 24px;
   border: 2px solid var(--ink);
   border-radius: 100px;
   background: var(--ink);
   color: var(--yellow);
-  font: 700 15px/1.2 var(--body);
+  font: 700 17px/1.2 var(--body);
   text-decoration: none;
   cursor: pointer;
   transition: transform .28s var(--ease), background .2s, color .2s;
@@ -138,7 +138,7 @@ pre code { background: none; padding: 0; color: inherit; font-size: 13px; }
 }
 .button.plain { background: transparent; color: var(--ink); }
 .button.plain:hover { background: var(--white); border-color: var(--ink); color: var(--ink); }
-.hero-note { margin-top: 22px; font-size: 14px; color: var(--ink-2); }
+.hero-note { margin-top: 22px; font-size: 16px; color: var(--ink-2); }
 
 .patchbay {
   background: var(--white);
@@ -153,10 +153,10 @@ pre code { background: none; padding: 0; color: inherit; font-size: 13px; }
   gap: 12px;
   margin-bottom: 6px;
 }
-.patchbay-title { font: 700 15px/1.3 var(--display); }
+.patchbay-title { font: 700 18px/1.3 var(--display); }
 .patchbay-right { display: flex; align-items: center; gap: 10px; }
 .patchbay-state {
-  font: 600 12.5px/1.3 var(--mono);
+  font: 600 15px/1.3 var(--mono);
   background: var(--pale);
   padding: 5px 10px;
   border-radius: 6px;
@@ -170,12 +170,12 @@ pre code { background: none; padding: 0; color: inherit; font-size: 13px; }
   display: block;
 }
 .patch-svg { display: block; width: 100%; height: auto; }
-.socket-label { font: 600 13px var(--mono); fill: var(--ink); }
-.socket-sub { font: 400 12px var(--body); fill: var(--ink-2); }
+.socket-label { font: 600 15px var(--mono); fill: var(--ink); }
+.socket-sub { font: 400 14px var(--body); fill: var(--ink-2); }
 .cable { fill: none; stroke: var(--ink); stroke-width: 9; stroke-linecap: round; }
 .cable-core { fill: none; stroke: var(--yellow); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 10 12; }
 .bridge-box { fill: var(--ink); }
-.bridge-text { font: 600 12px var(--mono); fill: var(--yellow); }
+.bridge-text { font: 600 14px var(--mono); fill: var(--yellow); }
 .packet { fill: var(--blue); }
 .patch-controls {
   display: flex;
@@ -190,19 +190,19 @@ pre code { background: none; padding: 0; color: inherit; font-size: 13px; }
   border-radius: 100px;
   background: var(--yellow);
   color: var(--ink);
-  font: 700 14px/1.2 var(--body);
-  padding: 10px 18px;
+  font: 700 16px/1.2 var(--body);
+  padding: 11px 20px;
   cursor: pointer;
   transition: transform .28s var(--ease), background .2s, color .2s;
 }
 .send-button:hover { transform: translateY(-2px); background: var(--blue); color: var(--white); border-color: var(--blue); }
-.meter { font: 600 12.5px/1.3 var(--mono); color: var(--ink-2); }
+.meter { font: 600 15px/1.3 var(--mono); color: var(--ink-2); }
 .tung-quote {
   margin-top: 12px;
   padding: 8px 12px;
   border-radius: 7px;
   background: var(--pale);
-  font: 600 12.5px/1.4 var(--mono);
+  font: 600 15px/1.4 var(--mono);
 }
 .monitor {
   margin-top: 12px;
@@ -210,17 +210,18 @@ pre code { background: none; padding: 0; color: inherit; font-size: 13px; }
   border-radius: 8px;
   background: var(--ink);
   color: var(--pale);
-  font: 400 12.5px/1.7 var(--mono);
+  font: 400 15px/1.7 var(--mono);
   min-height: 88px;
   overflow-x: auto;
 }
 .monitor .mon-dim { color: #a9bad1; }
 .monitor .mon-yellow { color: var(--yellow); }
+.patchbay-title .title-sub { color: var(--ink-2); font-weight: 400; }
 
 /* HOW IT WORKS: meme per stop, zigzag */
 .how { background: var(--ink); color: var(--white); padding: 76px 0 88px; }
 .how h2 { color: var(--yellow); }
-.how .lede { color: var(--pale); font-size: 17px; }
+.how .lede { color: var(--pale); font-size: 20px; }
 .flow-rows { display: grid; gap: 44px; margin-top: 40px; }
 .flow-row {
   display: grid;
@@ -230,8 +231,8 @@ pre code { background: none; padding: 0; color: inherit; font-size: 13px; }
 }
 .flow-row.flip .flow-visual { order: 2; }
 .flow-row.flip .flow-text { order: 1; }
-.flow-text h3 { font-size: 1.6rem; color: var(--white); }
-.flow-text p { color: var(--pale); font-size: 16px; }
+.flow-text h3 { font-size: 1.8rem; color: var(--white); }
+.flow-text p { color: var(--pale); font-size: 18px; }
 .flow-code {
   display: block;
   margin-top: 14px;
@@ -239,7 +240,7 @@ pre code { background: none; padding: 0; color: inherit; font-size: 13px; }
   border-radius: 8px;
   background: #1d2b3d;
   color: var(--pale);
-  font: 400 12.5px/1.7 var(--mono);
+  font: 400 14.5px/1.7 var(--mono);
   overflow-x: auto;
 }
 .flow-code b { color: var(--yellow); font-weight: 600; }
@@ -256,6 +257,7 @@ pre code { background: none; padding: 0; color: inherit; font-size: 13px; }
   padding: 12px 16px 14px;
   font-size: 15px;
   color: var(--ink);
+  max-width: 68ch;
 }
 .plate figcaption strong {
   display: block;
@@ -303,7 +305,22 @@ pre code { background: none; padding: 0; color: inherit; font-size: 13px; }
   align-items: center;
   flex-wrap: wrap;
   gap: 12px;
+  margin-bottom: 14px;
+}
+.credential-note {
+  background: var(--white);
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  padding: 16px 20px;
   margin-bottom: 34px;
+  font-size: 15px;
+  max-width: 68ch;
+}
+.credential-note strong { font-weight: 700; }
+.example-tag {
+  font: 600 12.5px/1.3 var(--mono);
+  color: var(--yellow);
+  margin: 6px 0 0;
 }
 .api-block { margin-top: 36px; }
 .endpoint-line { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 10px; }
@@ -494,6 +511,25 @@ td code { background: var(--white); }
   transform: translate(-50%, 0);
 }
 
+@media (min-width: 901px) {
+  html { font-size: 18px; }
+  body { font-size: 23px; line-height: 1.55; }
+  h1 { font-size: clamp(3.8rem, 6.8vw, 5.4rem); max-width: 17ch; }
+  h2 { font-size: clamp(2.8rem, 5.2vw, 4rem); }
+  h3 { font-size: 1.7rem; }
+  p, .lede, .how .lede, .flow-text p, .credential-note, .short-note,
+  .steps p, .plate figcaption, .hero-copy { font-size: 23px; }
+  .hero-note, .site-footer, .plate figcaption strong { font-size: 19px; }
+  .button, .send-button, .tab, .copy-small, .port-label, .method { font-size: 18px; }
+  .port-url, .route, .patchbay-title, .patchbay-state, .meter,
+  .tung-quote, .monitor, .code-panel-head, .code-copy { font-size: 17px; }
+  pre code, .code-panel pre, .flow-code { font-size: 16px; }
+  table { font-size: 19px; }
+  th, caption { font-size: 18px; }
+  .scope h2 { font-size: clamp(1.8rem, 3.2vw, 2.6rem); }
+  .dock a::after { font-size: 15px; }
+}
+
 @media (max-width: 900px) {
   .hero-grid, .flow-row, .run-layout, .errors-layout { grid-template-columns: 1fr; }
   .flow-row.flip .flow-visual,
@@ -551,9 +587,9 @@ td code { background: var(--white); }
 
       <div class="patchbay" aria-label="Interactive diagram of a request travelling from an OpenAI client through AgnesAPI to Agnes AI">
         <div class="patchbay-top">
-          <span class="patchbay-title">Signal path 🪵</span>
+          <span class="patchbay-title">Signal path 🪵 <span class="title-sub">· simulated</span></span>
           <div class="patchbay-right">
-            <span class="patchbay-state" id="patch-state">READY</span>
+            <span class="patchbay-state" id="patch-state">SIMULATED</span>
             <img class="tung-avatar" src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/12/Full_image_of_Tung_Tung_Tung_Sahur.png/500px-Full_image_of_Tung_Tung_Tung_Sahur.png" alt="Tung Tung Tung Sahur meme character" width="40" height="40">
           </div>
         </div>
@@ -581,11 +617,11 @@ td code { background: var(--white); }
           <text class="bridge-text" x="260" y="108" text-anchor="middle">/v1/chat/completions</text>
         </svg>
         <div class="patch-controls">
-          <button class="send-button" id="send-test" type="button">Send a test request ⚡</button>
-          <span class="meter" id="patch-meter">POST + Bearer JWT</span>
+          <button class="send-button" id="send-test" type="button">Preview the wire format ⚡</button>
+          <span class="meter" id="patch-meter">Illustrative flow</span>
         </div>
         <div class="tung-quote">"explain tung tung tung sahur" 🪵</div>
-        <div class="monitor" id="monitor" aria-live="polite"><span class="mon-dim">Press the button. Watch the wire format scroll by.</span></div>
+        <div class="monitor" id="monitor" aria-live="polite"><span class="mon-dim">Press the button to preview illustrative chunks.</span></div>
       </div>
     </div>
   </section>
@@ -599,8 +635,7 @@ td code { background: var(--white); }
         <div class="flow-row">
           <div class="flow-visual">
             <figure class="plate drift-a">
-              <img src="https://i.imgflip.com/30b1gx.jpg" alt="Drake Hotline Bling meme" width="1200" height="1200" loading="lazy" decoding="async">
-              <!-- <figcaption><strong>SDK glue for every client 🙅</strong>Pointing your existing client at <code>/v1/chat/completions</code> 👉</figcaption> -->
+              <img src="https://raw.githubusercontent.com/shumaqueraza/agnesapi/refs/heads/main/public/drakeMeme.png" alt="Drake Hotline Bling meme" width="1008" height="998" loading="lazy" decoding="async">
             </figure>
           </div>
           <div class="flow-text">
@@ -629,8 +664,8 @@ stream true → SSE chunks</code>
         <div class="flow-row">
           <div class="flow-visual">
             <figure class="plate drift-c">
-              <img src="https://i.imgflip.com/2za3u1.jpg" alt="They're The Same Picture meme: two people looking at each other" width="1363" height="1524" loading="lazy" decoding="async">
-              <figcaption><strong>They're the same picture. 👯</strong>OpenAI output and AgnesAPI output.</figcaption>
+              <img src="https://raw.githubusercontent.com/shumaqueraza/agnesapi/refs/heads/main/public/samepic.png" alt="They're The Same Picture meme: two people looking at each other" width="1107" height="1230" loading="lazy" decoding="async">
+              <figcaption><strong>They're the same picture. 👯</strong></figcaption>
             </figure>
           </div>
           <div class="flow-text">
@@ -668,32 +703,39 @@ choices[0].delta.content</code>
       </div>
 
       <div class="auth-line">
-        <span>Auth: <code>Authorization: Bearer &lt;AGNES_JWT&gt;</code> (from your <code>app.agnes-ai.com</code> session, sent per request, never stored) 🔐</span>
+        <span>Auth: <code>Authorization: Bearer &lt;AGNES_JWT&gt;</code> (sent per request, never stored) 🔐</span>
         <button class="copy-small" type="button" data-copy="Authorization: Bearer &lt;AGNES_JWT&gt;">Copy</button>
+      </div>
+      <div class="credential-note">
+        <strong>Your JWT is your Agnes session credential. 🔐</strong> Never share it, commit it, hardcode it, or put it in frontend or browser code. Passing it as an OpenAI client's <code>api_key</code> sends it to that client and whatever host runs the bridge. Only use a client and deployment you trust, keep it in an environment variable, and rotate it immediately if it leaks.
       </div>
 
       <div class="api-block" id="models">
         <div class="endpoint-line"><span class="method">GET</span><span class="route">/v1/models</span></div>
-        <p class="short-note">Checks the header and returns one fixed model, <code>agnes</code>.</p>
+        <p class="short-note">Checks only that an Authorization header is present and returns <code>super</code> (the verified agent type). It does not validate the JWT or contact Agnes.</p>
         <div class="code-panel">
           <div class="code-panel-head">
-            <span>Request</span>
+            <span>Request and illustrative response</span>
             <button class="code-copy" type="button" data-copy-target="models-curl">Copy</button>
           </div>
           <pre><code id="models-curl">curl https://agnes.smqdev.xyz/v1/models \
-  -H "Authorization: Bearer $AGNES_TOKEN"</code></pre>
+  -H "Authorization: Bearer $AGNES_TOKEN"
+
+<span class="c-dim"># Illustrative response (created is current time)</span>
+{"object":"list","data":[{"id":"super","object":"model",
+ "created":1798043336,"owned_by":"agnes-ai"}]}</code></pre>
         </div>
       </div>
 
       <div class="api-block" id="chat">
         <div class="endpoint-line"><span class="method post">POST</span><span class="route">/v1/chat/completions</span></div>
-        <p class="short-note">Creates an Agnes conversation and returns an OpenAI-shaped completion. Only the last <code>user</code> message is forwarded, and there is no memory between calls 🧠</p>
+        <p class="short-note">Creates an Agnes conversation on turn 1 and returns its real id. Pass that id back via <code>x-agnes-conversation-id</code> to keep the same conversation server-side, or omit it (or send <code>new</code>) to start fresh. Only the last <code>user</code> message is sent per call 🔗</p>
         <div class="table-wrap">
           <table>
             <caption>Body</caption>
             <thead><tr><th scope="col">Field</th><th scope="col">Default</th><th scope="col">What it does</th></tr></thead>
             <tbody>
-              <tr><td><code>model</code></td><td><code>"super"</code></td><td>Maps to Agnes <code>agent_type</code>. Costs credit.</td></tr>
+              <tr><td><code>model</code></td><td><code>"super"</code></td><td>Maps to Agnes <code>agent_type</code>. Costs credit. Legacy <code>agnes</code> aliases to <code>super</code>.</td></tr>
               <tr><td><code>messages</code></td><td><code>[]</code></td><td>Last <code>user</code> message becomes the query.</td></tr>
               <tr><td><code>stream</code></td><td><code>false</code></td><td>True gives SSE chunks ending in <code>data: [DONE]</code>.</td></tr>
             </tbody>
@@ -703,11 +745,12 @@ choices[0].delta.content</code>
           <button class="tab" type="button" role="tab" id="tab-curl" aria-controls="panel-curl" aria-selected="true">cURL</button>
           <button class="tab" type="button" role="tab" id="tab-python" aria-controls="panel-python" aria-selected="false">Python SDK</button>
           <button class="tab" type="button" role="tab" id="tab-sse" aria-controls="panel-sse" aria-selected="false">SSE chunks</button>
+          <button class="tab" type="button" role="tab" id="tab-multi" aria-controls="panel-multi" aria-selected="false">Multi-turn</button>
         </div>
 
         <div class="code-panel" id="panel-curl" role="tabpanel" aria-labelledby="tab-curl">
           <div class="code-panel-head">
-            <span>Buffered request and response</span>
+            <span>Buffered request and illustrative response</span>
             <button class="code-copy" type="button" data-copy-target="chat-curl">Copy</button>
           </div>
           <pre><code id="chat-curl">curl https://agnes.smqdev.xyz/v1/chat/completions \
@@ -715,11 +758,11 @@ choices[0].delta.content</code>
   -H "Content-Type: application/json" \
   -d '{"model":"super","stream":false,"messages":[{"role":"user","content":"hi"}]}'
 
-<span class="c-dim"># Response</span>
-{"id":"b1e7...","object":"chat.completion","created":1735689600,
+<span class="c-dim"># Illustrative response (id, created and text vary)</span>
+{"id":"394121687472022976","object":"chat.completion","created":1798043336,
  "model":"super",
- "choices":[{"index":0,"message":{"role":"assistant","content":"Hi!"},"finish_reason":"stop"}],
- "usage":{"prompt_tokens":1,"completion_tokens":2,"total_tokens":3}}</code></pre>
+ "choices":[{"index":0,"message":{"role":"assistant","content":"&lt;assistant reply&gt;"},"finish_reason":"stop"}],
+ "usage":{"prompt_tokens":0,"completion_tokens":0,"total_tokens":0}}</code></pre>
         </div>
 
         <div class="code-panel" id="panel-python" role="tabpanel" aria-labelledby="tab-python" hidden>
@@ -744,18 +787,47 @@ for chunk in resp:
 
         <div class="code-panel" id="panel-sse" role="tabpanel" aria-labelledby="tab-sse" hidden>
           <div class="code-panel-head">
-            <span>Stream wire format</span>
+            <span>Illustrative stream wire format</span>
             <button class="code-copy" type="button" data-copy-target="chat-sse">Copy</button>
           </div>
-          <pre><code id="chat-sse">data: {"id":"b1e7...","object":"chat.completion.chunk","created":1735689600,"model":"super","choices":[{"index":0,"delta":{"role":"assistant"},"finish_reason":null}]}
+          <pre><code id="chat-sse">data: {"id": "&lt;conversation_id&gt;", "object": "chat.completion.chunk", "created": 1798043336, "model": "super", "choices": [{"index": 0, "delta": {"role": "assistant"}, "finish_reason": null}]}
 
-data: {"id":"b1e7...","object":"chat.completion.chunk","created":1735689600,"model":"super","choices":[{"index":0,"delta":{"content":"Tung tung tung sahur..."},"finish_reason":null}]}
+data: {"id": "&lt;conversation_id&gt;", "object": "chat.completion.chunk", "created": 1798043336, "model": "super", "choices": [{"index": 0, "delta": {"content": "&lt;text chunk&gt;"}, "finish_reason": null}]}
 
-data: {"id":"b1e7...","object":"chat.completion.chunk","created":1735689600,"model":"super","choices":[{"index":0,"delta":{},"finish_reason":"stop"}]}
+data: {"id": "&lt;conversation_id&gt;", "object": "chat.completion.chunk", "created": 1798043336, "model": "super", "choices": [{"index": 0, "delta": {}, "finish_reason": "stop"}]}
 
 data: [DONE]</code></pre>
         </div>
-        <p class="short-note">📏 Usage numbers are rough character estimates, not provider token counts.</p>
+
+        <div class="code-panel" id="panel-multi" role="tabpanel" aria-labelledby="tab-multi" hidden>
+          <div class="code-panel-head">
+            <span>Multi-turn with the OpenAI Python SDK</span>
+            <button class="code-copy" type="button" data-copy-target="chat-multi">Copy</button>
+          </div>
+          <pre><code id="chat-multi">from openai import OpenAI
+
+client = OpenAI(
+    base_url="https://agnes.smqdev.xyz/v1",
+    api_key="&lt;your Agnes JWT&gt;",
+)
+
+conv_id = None
+while True:
+    prompt = input("you: ")
+    if prompt.lower() in ("quit", "exit"):
+        break
+
+    # First turn: no header. Later turns: reuse the real Agnes conversation id.
+    headers = {"x-agnes-conversation-id": conv_id} if conv_id else {}
+    resp = client.chat.completions.create(
+        model="super",
+        messages=[{"role": "user", "content": prompt}],
+        extra_headers=headers,
+    )
+    conv_id = resp.id
+    print("agnes:", resp.choices[0].message.content)</code></pre>
+        </div>
+        <p class="short-note">📏 All response examples above are illustrative. Agnes does not expose token counts, so <code>usage</code> is always zero.</p>
       </div>
 
       <div class="api-block" id="errors">
@@ -766,8 +838,9 @@ data: [DONE]</code></pre>
               <table>
                 <thead><tr><th scope="col">Status</th><th scope="col">Cause</th><th scope="col">Fix</th></tr></thead>
                 <tbody>
-                  <tr><td><code>401</code></td><td>Missing or expired JWT</td><td>Send a fresh token from <code>app.agnes-ai.com</code>.</td></tr>
-                  <tr><td><code>502</code></td><td>Agnes upstream error</td><td>Read <code>detail</code> for its <code>code</code> and <code>message</code>.</td></tr>
+                  <tr><td><code>400</code></td><td>No <code>user</code> message in <code>messages</code></td><td>Add a user message with string content.</td></tr>
+                  <tr><td><code>401</code></td><td>Missing Authorization header, or Agnes rejected the JWT</td><td>Send <code>Bearer &lt;AGNES_JWT&gt;</code> or sign in again for a fresh token.</td></tr>
+                  <tr><td><code>502</code></td><td>Agnes unreachable or returned an error</td><td>Read <code>detail</code> for the upstream status, code and message.</td></tr>
                   <tr><td>Cut stream</td><td>Vercel hobby timeout near 60s</td><td>Shorter prompt, or a host with no limit.</td></tr>
                 </tbody>
               </table>
@@ -776,7 +849,7 @@ data: [DONE]</code></pre>
           </div>
           <figure class="plate">
             <img src="https://i.imgflip.com/wxica.jpg" alt="This Is Fine meme: a dog sitting in a burning room" width="580" height="282" loading="lazy" decoding="async">
-            <figcaption><strong>"The private API changed at 3am"</strong>this is fine 🐶🔥</figcaption>
+            <figcaption><strong>"The private API changed at 3am"</strong></figcaption>
           </figure>
         </div>
       </div>
@@ -792,7 +865,10 @@ data: [DONE]</code></pre>
         <ol class="steps">
           <li>
             <span class="step-num" aria-hidden="true">1</span>
-            <div><h3>Grab your Agnes JWT 🔐</h3></div>
+            <div>
+              <h3>Grab your Agnes JWT 🔐</h3>
+              <p>From your <code>app.agnes-ai.com</code> session cookie. Store it as <code>AGNES_TOKEN</code> in your environment. Never commit it or put it in frontend code.</p>
+            </div>
           </li>
           <li>
             <span class="step-num" aria-hidden="true">2</span>
@@ -839,8 +915,8 @@ curl http://127.0.0.1:8000/v1/models -H "Authorization: Bearer $AGNES_TOKEN"</co
         </ol>
       </div>
       <figure class="plate">
-        <img src="https://i.imgflip.com/26jxvz.jpg" alt="Gru's Plan meme with numbered steps" width="700" height="449" loading="lazy" decoding="async">
-        <figcaption><strong>The plan 😎</strong>1. JWT. 2. Uvicorn. 3. Profit (educational only).</figcaption>
+        <img src="https://raw.githubusercontent.com/shumaqueraza/agnesapi/refs/heads/main/public/gru.png" alt="Gru's Plan meme with numbered steps" width="1553" height="1011" loading="lazy" decoding="async">
+        <figcaption><strong>The plan 😎</strong></figcaption>
       </figure>
     </div>
   </section>
@@ -1011,17 +1087,17 @@ curl http://127.0.0.1:8000/v1/models -H "Authorization: Bearer $AGNES_TOKEN"</co
   }
 
   var demoLines = [
-    [ 'POST /v1/chat/completions  model: super', 'mon-yellow' ],
-    [ 'data: {"choices":[{"delta":{"role":"assistant"}}]}', 'mon-dim' ],
-    [ 'data: {"choices":[{"delta":{"content":"Tung tung tung sahur is an Indonesian brainrot meme about a wooden bat."}}]}', '' ],
-    [ 'data: {"choices":[{"delta":{},"finish_reason":"stop"}]}', 'mon-dim' ],
+    [ 'POST /v1/chat/completions  model: super  (illustrative)', 'mon-yellow' ],
+    [ 'data: {"id":"<conversation_id>","choices":[{"delta":{"role":"assistant"}}]}', 'mon-dim' ],
+    [ 'data: {"id":"<conversation_id>","choices":[{"delta":{"content":"<assistant reply>"}}]}', '' ],
+    [ 'data: {"id":"<conversation_id>","choices":[{"delta":{},"finish_reason":"stop"}]}', 'mon-dim' ],
     [ 'data: [DONE]', 'mon-yellow' ]
   ];
 
   sendButton.addEventListener('click', function () {
     clearTimers();
-    patchState.textContent = 'SENDING';
-    patchMeter.textContent = 'prompt: tung tung tung sahur 🪵';
+    patchState.textContent = 'PREVIEW';
+    patchMeter.textContent = 'illustrative chunks only';
     packet.setAttribute('opacity', '1');
     if (motion && motion.beginElement) {
       try { motion.beginElement(); } catch (e) {}
@@ -1030,8 +1106,8 @@ curl http://127.0.0.1:8000/v1/models -H "Authorization: Bearer $AGNES_TOKEN"</co
       timerIds.push(setTimeout(function () {
         write(demoLines.slice(0, index + 1));
         if (index === demoLines.length - 1) {
-          patchState.textContent = 'STREAMED ✓';
-          patchMeter.textContent = '200 OK + 4 chunks';
+          patchState.textContent = 'SIMULATED ✓';
+          patchMeter.textContent = 'illustrative chunk preview';
           packet.setAttribute('opacity', '0');
         }
       }, index * 320));
