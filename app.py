@@ -7,7 +7,7 @@ Deploy:     Vercel, Python runtime, streaming enabled (see vercel.json)
 import json, time, uuid
 import requests
 from fastapi import FastAPI, Request, HTTPException
-from fastapi.responses import StreamingResponse
+from fastapi.responses import StreamingResponse, HTMLResponse
 
 BASE = "https://api.agnes-ai.com"
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36"
@@ -31,7 +31,7 @@ def get_token(req: Request) -> str:
     if h.lower().startswith("bearer "):
         h = h[7:].strip()
     h = h.strip()
-    if h and h[:1] == "{" and h.strip().endswith("}"):   # tolerate pasted JSON body
+    if h and h[:1] == "{" and h.strip().endswith("}"):   # mehh ignore this bs
         try:
             h = json.loads(h).get("token") or ""
         except Exception:
@@ -82,9 +82,14 @@ def stream_agnes(token, conversation_id, query, extra_context, agent_type="super
 
 app = FastAPI()
 
+@app.get("/")
+def landing():
+    with open("public/index.html") as f:
+        return HTMLResponse(f.read())
+
 @app.get("/v1/models")
 def models(req: Request):
-    get_token(req)  # auth check
+    get_token(req)  # checking if this really u 🤨
     return {"object": "list", "data": [
         {"id": "agnes", "object": "model", "created": int(time.time()), "owned_by": "agnes-ai"}
     ]}
@@ -95,13 +100,13 @@ async def chat_completions(req: Request):
     body = await req.json()
     messages = body.get("messages") or []
     user = next((m.get("content", "") for m in reversed(messages) if m.get("role") == "user"), "")
-    agent_type = body.get("model") or "super"      # use `model` to pick the Agnes agent_type
+    agent_type = body.get("model") or "super"      # use `model` to pick the SUPAH DUPAH agent (it costs credit <3)
     do_stream = body.get("stream") is True
     cid = uuid.uuid4().hex
 
     def sse(chunk_json):
         return f"data: {chunk_json}\n\n"
-
+#why r u even checking the comments?
     if do_stream:
         def gen():
             base = {"id": cid, "object": "chat.completion.chunk", "created": int(time.time()), "model": agent_type}
@@ -123,7 +128,7 @@ async def chat_completions(req: Request):
             yield "data: [DONE]\n\n"
         return StreamingResponse(gen(), media_type="text/event-stream")
 
-    # non-stream: buffer the whole reply
+    # mehh dump everything
     conv_id, extra = create_conversation(token, (user[:40] or "chat"))
     text = "".join(list(stream_agnes(token, conv_id, user, extra, agent_type)))
     return {
