@@ -1,0 +1,8 @@
+{
+  "builds": [
+    { "src": "app.py", "use": "@vercel/python@4.3.0" }
+  ],
+  "routes": [
+    { "src": "/(.*)", "dest": "app.py" }
+  ]
+}
