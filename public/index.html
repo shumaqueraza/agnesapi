@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f7d93b">
+<meta name="description" content="AgnesAPI: plug any OpenAI client into Agnes AI. Two routes, Bearer auth, SSE streaming.">
+<title>AgnesAPI: plug your OpenAI client into Agnes 🔌</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23121b26'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23f7d93b'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500;600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --yellow: #f7d93b;
+  --ink: #121b26;
+  --ink-2: #2e3a49;
+  --white: #ffffff;
+  --pale: #eef3f8;
+  --blue: #2347d4;
+  --red: #b5311c;
+  --display: "Bricolage Grotesque", sans-serif;
+  --body: "Source Sans 3", sans-serif;
+  --mono: "JetBrains Mono", monospace;
+  --ease: cubic-bezier(.16, 1, .3, 1);
+}
+
+* { box-sizing: border-box; margin: 0; }
+.hero-grid > *, .flow-row > *, .errors-layout > *, .run-layout > *, .ports > *,
+.steps li > div, .port > div, .code-panel, .table-wrap { min-width: 0; max-width: 100%; }
+html { scroll-behavior: smooth; scroll-padding-top: 36px; }
+body {
+  background: var(--yellow);
+  color: var(--ink);
+  font: 400 16px/1.55 var(--body);
+  -webkit-font-smoothing: antialiased;
+  padding-bottom: 130px;
+}
+::selection { background: var(--ink); color: var(--yellow); }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+a { color: var(--blue); text-underline-offset: 3px; }
+a:hover { text-decoration: underline; }
+
+h1, h2, h3 {
+  font-family: var(--display);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+h1 { font-size: clamp(2.75rem, 6.2vw, 5.1rem); line-height: 0.98; max-width: 15ch; }
+h2 { font-size: clamp(2rem, 4vw, 3.2rem); line-height: 1.05; margin-bottom: 14px; max-width: 22ch; }
+h3 { font-size: 1.3rem; line-height: 1.25; margin-bottom: 8px; }
+p { max-width: 62ch; text-wrap: pretty; }
+
+code, pre { font-family: var(--mono); }
+code {
+  font-size: 0.86em;
+  background: var(--pale);
+  color: var(--ink);
+  padding: 0.12em 0.36em;
+  border-radius: 4px;
+}
+pre code { background: none; padding: 0; color: inherit; font-size: 13px; }
+.container { width: min(1160px, calc(100% - 48px)); margin-inline: auto; }
+
+.skip-link {
+  position: absolute;
+  left: 16px;
+  top: -80px;
+  z-index: 200;
+  background: var(--ink);
+  color: var(--white);
+  padding: 12px 18px;
+  border-radius: 10px;
+  font-weight: 700;
+}
+.skip-link:focus { top: 14px; }
+
+.masthead { padding: 24px 0 0; }
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  text-decoration: none;
+  font: 800 22px/1 var(--display);
+  letter-spacing: -0.03em;
+}
+.wordmark:hover { text-decoration: none; }
+.wordmark-socket {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--ink);
+  display: inline-grid;
+  place-items: center;
+}
+.wordmark-socket::after {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--yellow);
+}
+
+/* HERO */
+.hero { padding: 44px 0 80px; }
+.hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 48px;
+  align-items: center;
+}
+.hero h1 em { font-style: normal; color: var(--blue); }
+.h1-tail { white-space: nowrap; }
+.hero-copy { font-size: 18px; color: var(--ink-2); margin-top: 22px; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 22px;
+  border: 2px solid var(--ink);
+  border-radius: 100px;
+  background: var(--ink);
+  color: var(--yellow);
+  font: 700 15px/1.2 var(--body);
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform .28s var(--ease), background .2s, color .2s;
+}
+.button:hover {
+  transform: translateY(-3px);
+  background: var(--blue);
+  border-color: var(--blue);
+  color: var(--white);
+  text-decoration: none;
+}
+.button.plain { background: transparent; color: var(--ink); }
+.button.plain:hover { background: var(--white); border-color: var(--ink); color: var(--ink); }
+.hero-note { margin-top: 22px; font-size: 14px; color: var(--ink-2); }
+
+.patchbay {
+  background: var(--white);
+  border: 2px solid var(--ink);
+  border-radius: 18px;
+  padding: 20px 22px 18px;
+}
+.patchbay-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+.patchbay-title { font: 700 15px/1.3 var(--display); }
+.patchbay-right { display: flex; align-items: center; gap: 10px; }
+.patchbay-state {
+  font: 600 12.5px/1.3 var(--mono);
+  background: var(--pale);
+  padding: 5px 10px;
+  border-radius: 6px;
+}
+.tung-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+  object-fit: cover;
+  display: block;
+}
+.patch-svg { display: block; width: 100%; height: auto; }
+.socket-label { font: 600 13px var(--mono); fill: var(--ink); }
+.socket-sub { font: 400 12px var(--body); fill: var(--ink-2); }
+.cable { fill: none; stroke: var(--ink); stroke-width: 9; stroke-linecap: round; }
+.cable-core { fill: none; stroke: var(--yellow); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 10 12; }
+.bridge-box { fill: var(--ink); }
+.bridge-text { font: 600 12px var(--mono); fill: var(--yellow); }
+.packet { fill: var(--blue); }
+.patch-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+.send-button {
+  border: 2px solid var(--ink);
+  border-radius: 100px;
+  background: var(--yellow);
+  color: var(--ink);
+  font: 700 14px/1.2 var(--body);
+  padding: 10px 18px;
+  cursor: pointer;
+  transition: transform .28s var(--ease), background .2s, color .2s;
+}
+.send-button:hover { transform: translateY(-2px); background: var(--blue); color: var(--white); border-color: var(--blue); }
+.meter { font: 600 12.5px/1.3 var(--mono); color: var(--ink-2); }
+.tung-quote {
+  margin-top: 12px;
+  padding: 8px 12px;
+  border-radius: 7px;
+  background: var(--pale);
+  font: 600 12.5px/1.4 var(--mono);
+}
+.monitor {
+  margin-top: 12px;
+  padding: 14px 16px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--pale);
+  font: 400 12.5px/1.7 var(--mono);
+  min-height: 88px;
+  overflow-x: auto;
+}
+.monitor .mon-dim { color: #a9bad1; }
+.monitor .mon-yellow { color: var(--yellow); }
+
+/* HOW IT WORKS: meme per stop, zigzag */
+.how { background: var(--ink); color: var(--white); padding: 76px 0 88px; }
+.how h2 { color: var(--yellow); }
+.how .lede { color: var(--pale); font-size: 17px; }
+.flow-rows { display: grid; gap: 44px; margin-top: 40px; }
+.flow-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 44px;
+  align-items: center;
+}
+.flow-row.flip .flow-visual { order: 2; }
+.flow-row.flip .flow-text { order: 1; }
+.flow-text h3 { font-size: 1.6rem; color: var(--white); }
+.flow-text p { color: var(--pale); font-size: 16px; }
+.flow-code {
+  display: block;
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: #1d2b3d;
+  color: var(--pale);
+  font: 400 12.5px/1.7 var(--mono);
+  overflow-x: auto;
+}
+.flow-code b { color: var(--yellow); font-weight: 600; }
+.plate {
+  margin: 0;
+  background: var(--white);
+  border: 3px solid var(--white);
+  border-radius: 12px;
+  overflow: hidden;
+  color: var(--ink);
+}
+.plate img { display: block; width: 100%; height: auto; }
+.plate figcaption {
+  padding: 12px 16px 14px;
+  font-size: 15px;
+  color: var(--ink);
+}
+.plate figcaption strong {
+  display: block;
+  font: 700 16px/1.3 var(--display);
+  margin-bottom: 2px;
+}
+.plate.drift-a { transform: rotate(-2deg); max-width: 330px; }
+.plate.drift-b { transform: rotate(1.5deg); max-width: 440px; }
+.plate.drift-c { transform: rotate(-1.5deg); max-width: 270px; }
+
+/* API */
+.section { padding: 80px 0; }
+.lede { font-size: 17px; color: var(--ink-2); margin-top: 10px; }
+.ports {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 26px 0 26px;
+}
+.port {
+  background: var(--white);
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  padding: 16px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.port-label { font: 700 14px/1.3 var(--display); }
+.port-url { font: 500 13px/1.5 var(--mono); color: var(--blue); word-break: break-all; }
+.copy-small {
+  flex-shrink: 0;
+  border: 2px solid var(--ink);
+  border-radius: 100px;
+  background: transparent;
+  color: var(--ink);
+  font: 700 13px/1.2 var(--body);
+  padding: 8px 14px;
+  cursor: pointer;
+}
+.copy-small:hover { background: var(--ink); color: var(--yellow); }
+.auth-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 34px;
+}
+.api-block { margin-top: 36px; }
+.endpoint-line { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 10px; }
+.method {
+  padding: 5px 11px;
+  border-radius: 6px;
+  background: var(--blue);
+  color: var(--white);
+  font: 700 13px/1.4 var(--mono);
+}
+.method.post { background: var(--ink); color: var(--yellow); }
+.route { font: 600 17px/1.4 var(--mono); }
+
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.tab {
+  border: 2px solid var(--ink);
+  border-radius: 100px;
+  background: transparent;
+  color: var(--ink);
+  font: 700 14px/1.2 var(--body);
+  padding: 9px 16px;
+  cursor: pointer;
+}
+.tab[aria-selected="true"],
+.tab[aria-selected="true"]:hover { background: var(--ink); color: var(--yellow); }
+.tab:not([aria-selected="true"]):hover { background: var(--white); }
+.code-panel {
+  margin-top: 12px;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--ink);
+  color: var(--pale);
+}
+.code-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 10px 16px;
+  background: #1d2b3d;
+  color: #a9bad1;
+  font: 600 12.5px/1.4 var(--body);
+}
+.code-panel pre { padding: 16px 20px; overflow-x: auto; font: 400 13px/1.7 var(--mono); }
+.code-panel .c-dim { color: #a9bad1; }
+.code-panel .c-yellow { color: var(--yellow); }
+.code-copy {
+  border: 1px solid #6c819b;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--white);
+  font: 700 12.5px/1.2 var(--body);
+  padding: 6px 12px;
+  cursor: pointer;
+}
+.code-copy:hover { background: #2c4059; }
+.table-wrap { overflow-x: auto; margin: 14px 0; }
+table { width: 100%; border-collapse: collapse; text-align: left; font-size: 15px; }
+caption { text-align: left; font: 700 15px/1.4 var(--display); margin-bottom: 8px; }
+th, td { padding: 11px 14px; border-bottom: 2px solid var(--ink); vertical-align: top; }
+th { font: 700 14px/1.4 var(--display); }
+td code { background: var(--white); }
+
+.errors-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 240px;
+  gap: 28px;
+  align-items: center;
+  margin-top: 18px;
+}
+.errors-layout .plate { transform: rotate(2deg); }
+.short-note { font-size: 15px; color: var(--ink-2); margin-top: 10px; }
+
+/* RUN */
+.run-section { background: var(--pale); }
+.run-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 270px;
+  gap: 44px;
+  align-items: start;
+}
+.steps { list-style: none; padding: 0; margin-top: 26px; }
+.steps li { display: flex; gap: 14px; align-items: baseline; padding: 16px 0; border-top: 2px solid var(--ink); }
+.steps li:last-child { border-bottom: 2px solid var(--ink); }
+.step-num {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font: 700 15px/1 var(--display);
+  background: var(--yellow);
+}
+.steps h3 { display: inline; font-size: 1.15rem; }
+.steps p { font-size: 15px; color: var(--ink-2); margin-top: 6px; }
+.steps .code-panel { margin-top: 10px; }
+.run-layout .plate { transform: rotate(-2deg); }
+
+/* SCOPE + FOOTER */
+.scope {
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  background: var(--white);
+  padding: 22px 26px;
+}
+.scope h2 { font-size: clamp(1.4rem, 2.8vw, 1.9rem); color: var(--red); margin-bottom: 10px; }
+.site-footer { padding: 32px 0 40px; font-size: 14px; color: var(--ink-2); }
+.footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  border-top: 2px solid var(--ink);
+  padding-top: 20px;
+}
+.footer-links { display: flex; flex-wrap: wrap; gap: 22px; font-weight: 700; }
+.footer-links a { color: var(--ink); }
+
+/* DYNAMIC CENTER FLOATING DOCK */
+.dock {
+  position: fixed;
+  z-index: 100;
+  bottom: max(22px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  padding: 9px 11px;
+  max-width: calc(100vw - 24px);
+  background: var(--ink);
+  border: 1px solid #ffffff2e;
+  border-radius: 100px;
+  box-shadow: 0 12px 30px rgba(18, 27, 38, .26);
+}
+.dock a {
+  position: relative;
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--pale);
+  text-decoration: none;
+  transform-origin: bottom center;
+  transition: transform .3s var(--ease), background .2s, color .2s;
+}
+.dock a svg {
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.dock a:hover,
+.dock a:focus-visible { color: var(--yellow); background: #ffffff1a; text-decoration: none; }
+.dock a[aria-current="location"] { background: var(--yellow); color: var(--ink); }
+.dock-divider { width: 1px; height: 26px; align-self: center; margin: 0 4px; background: #ffffff38; }
+.dock a::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: calc(100% + 16px);
+  left: 50%;
+  transform: translate(-50%, 6px);
+  padding: 7px 12px;
+  border-radius: 7px;
+  background: var(--ink);
+  color: var(--white);
+  border: 1px solid #ffffff30;
+  font: 600 13px/1.3 var(--body);
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity .16s, transform .2s var(--ease), visibility .16s;
+}
+.dock a:hover::after,
+.dock a:focus-visible::after {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+}
+
+@media (max-width: 900px) {
+  .hero-grid, .flow-row, .run-layout, .errors-layout { grid-template-columns: 1fr; }
+  .flow-row.flip .flow-visual,
+  .flow-row.flip .flow-text { order: initial; }
+  .flow-rows { gap: 36px; }
+  .plate.drift-a, .plate.drift-b, .plate.drift-c { max-width: 420px; }
+}
+
+@media (max-width: 600px) {
+  .container { width: calc(100% - 32px); }
+  h1 { max-width: none; font-size: clamp(2.4rem, 10.5vw, 3.2rem); }
+  .hero { padding: 28px 0 56px; }
+  .section { padding: 60px 0; }
+  .how { padding: 58px 0 64px; }
+  .ports { grid-template-columns: 1fr; }
+  .dock { gap: 2px; padding: 7px 8px; }
+  .dock a { width: 42px; height: 42px; }
+  .dock a svg { width: 18px; height: 18px; }
+  .dock-divider { margin: 0 2px; }
+}
+
+@media (hover: none) {
+  .dock a { transform: none !important; }
+  .dock a::after { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
+</style>
+</head>
+<body>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<div class="container masthead">
+  <a class="wordmark" href="#home"><span class="wordmark-socket" aria-hidden="true"></span>agnesapi</a>
+</div>
+
+<main id="main">
+
+  <!-- HERO -->
+  <section class="container hero" id="home">
+    <div class="hero-grid">
+      <div>
+        <h1>Plug your OpenAI client into <span class="h1-tail"><em>Agnes.</em> 🔌</span></h1>
+        <p class="hero-copy">Keep your client. AgnesAPI speaks OpenAI outside and talks to Agnes AI inside. Send your JWT, get completions and SSE streams back.</p>
+        <div class="hero-actions">
+          <a class="button" href="#api">See the API ⚡</a>
+          <a class="button plain" href="#run">Run it 🛠️</a>
+        </div>
+        <p class="hero-note">Unofficial private API. Educational only. May break without notice 🫠</p>
+      </div>
+
+      <div class="patchbay" aria-label="Interactive diagram of a request travelling from an OpenAI client through AgnesAPI to Agnes AI">
+        <div class="patchbay-top">
+          <span class="patchbay-title">Signal path 🪵</span>
+          <div class="patchbay-right">
+            <span class="patchbay-state" id="patch-state">READY</span>
+            <img class="tung-avatar" src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/12/Full_image_of_Tung_Tung_Tung_Sahur.png/500px-Full_image_of_Tung_Tung_Tung_Sahur.png" alt="Tung Tung Tung Sahur meme character" width="40" height="40">
+          </div>
+        </div>
+        <svg class="patch-svg" viewBox="0 0 520 210" role="img" aria-label="Cable connecting an OpenAI client socket to an Agnes AI socket through the AgnesAPI bridge">
+          <path class="cable" d="M 58 96 C 150 22, 225 170, 260 104 S 370 22, 462 96"/>
+          <path class="cable-core" d="M 58 96 C 150 22, 225 170, 260 104 S 370 22, 462 96"/>
+          <circle class="packet" id="packet" r="7" cx="58" cy="96" opacity="0">
+            <animateMotion id="packet-motion" dur="1.2s" begin="indefinite" fill="freeze" path="M 58 96 C 150 22, 225 170, 260 104 S 370 22, 462 96"/>
+          </circle>
+          <g>
+            <circle cx="58" cy="96" r="30" fill="#eef3f8" stroke="#121b26" stroke-width="3"/>
+            <circle cx="58" cy="96" r="16" fill="#121b26"/>
+            <circle cx="58" cy="96" r="6" fill="#f7d93b"/>
+            <text class="socket-label" x="58" y="154" text-anchor="middle">Your client</text>
+            <text class="socket-sub" x="58" y="173" text-anchor="middle">OpenAI format</text>
+          </g>
+          <g>
+            <circle cx="462" cy="96" r="30" fill="#eef3f8" stroke="#121b26" stroke-width="3"/>
+            <circle cx="462" cy="96" r="16" fill="#121b26"/>
+            <circle cx="462" cy="96" r="6" fill="#2347d4"/>
+            <text class="socket-label" x="462" y="154" text-anchor="middle">Agnes AI</text>
+            <text class="socket-sub" x="462" y="173" text-anchor="middle">super agent</text>
+          </g>
+          <rect class="bridge-box" x="184" y="88" width="152" height="32" rx="8"/>
+          <text class="bridge-text" x="260" y="108" text-anchor="middle">/v1/chat/completions</text>
+        </svg>
+        <div class="patch-controls">
+          <button class="send-button" id="send-test" type="button">Send a test request ⚡</button>
+          <span class="meter" id="patch-meter">POST + Bearer JWT</span>
+        </div>
+        <div class="tung-quote">"explain tung tung tung sahur" 🪵</div>
+        <div class="monitor" id="monitor" aria-live="polite"><span class="mon-dim">Press the button. Watch the wire format scroll by.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS: one meme per stop -->
+  <section class="how" id="how">
+    <div class="container">
+      <h2>How the cable works ⚡</h2>
+      <p class="lede">Three stops. No new SDK. The memes do the explaining.</p>
+      <div class="flow-rows">
+        <div class="flow-row">
+          <div class="flow-visual">
+            <figure class="plate drift-a">
+              <img src="https://i.imgflip.com/30b1gx.jpg" alt="Drake Hotline Bling meme" width="1200" height="1200" loading="lazy" decoding="async">
+              <!-- <figcaption><strong>SDK glue for every client 🙅</strong>Pointing your existing client at <code>/v1/chat/completions</code> 👉</figcaption> -->
+            </figure>
+          </div>
+          <div class="flow-text">
+            <h3>1. Your client plugs in 🔌</h3>
+            <p>Set the base URL to AgnesAPI and pass your Agnes JWT as the API key. OpenAI SDK or curl, both work.</p>
+            <code class="flow-code"><b>POST</b> /v1/chat/completions
+Authorization: Bearer &lt;AGNES_JWT&gt;</code>
+          </div>
+        </div>
+
+        <div class="flow-row flip">
+          <div class="flow-visual">
+            <figure class="plate drift-b">
+              <img src="https://i.imgflip.com/46e43q.png" alt="Always Has Been meme: an astronaut realizing the truth while Earth burns" width="960" height="540" loading="lazy" decoding="async">
+              <figcaption><strong>"Wait, it is all OpenAI format?" 😳</strong>"Always has been."</figcaption>
+            </figure>
+          </div>
+          <div class="flow-text">
+            <h3>2. The bridge translates 🔀</h3>
+            <p>FastAPI takes the last user message and maps <code>model</code> to Agnes <code>agent_type</code>, then opens an Agnes conversation.</p>
+            <code class="flow-code">model "super" → agent_type "super"
+stream true → SSE chunks</code>
+          </div>
+        </div>
+
+        <div class="flow-row">
+          <div class="flow-visual">
+            <figure class="plate drift-c">
+              <img src="https://i.imgflip.com/2za3u1.jpg" alt="They're The Same Picture meme: two people looking at each other" width="1363" height="1524" loading="lazy" decoding="async">
+              <figcaption><strong>They're the same picture. 👯</strong>OpenAI output and AgnesAPI output.</figcaption>
+            </figure>
+          </div>
+          <div class="flow-text">
+            <h3>3. Agnes answers 🧠</h3>
+            <p>Back comes an OpenAI-shaped completion, buffered as JSON or streamed as <code>chat.completion.chunk</code> events.</p>
+            <code class="flow-code">choices[0].message.content
+choices[0].delta.content</code>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- API -->
+  <section class="section" id="api">
+    <div class="container">
+      <h2>Two routes. That's it. 🎛️</h2>
+      <p class="lede">Use either URL as your client's base URL. Same app, no differences.</p>
+
+      <div class="ports">
+        <div class="port">
+          <div>
+            <div class="port-label">Primary 🚀</div>
+            <div class="port-url">https://agnes.smqdev.xyz/v1</div>
+          </div>
+          <button class="copy-small" type="button" data-copy="https://agnes.smqdev.xyz/v1">Copy</button>
+        </div>
+        <div class="port">
+          <div>
+            <div class="port-label">Fallback 🛟</div>
+            <div class="port-url">https://agnesapi.vercel.app/v1</div>
+          </div>
+          <button class="copy-small" type="button" data-copy="https://agnesapi.vercel.app/v1">Copy</button>
+        </div>
+      </div>
+
+      <div class="auth-line">
+        <span>Auth: <code>Authorization: Bearer &lt;AGNES_JWT&gt;</code> (from your <code>app.agnes-ai.com</code> session, sent per request, never stored) 🔐</span>
+        <button class="copy-small" type="button" data-copy="Authorization: Bearer &lt;AGNES_JWT&gt;">Copy</button>
+      </div>
+
+      <div class="api-block" id="models">
+        <div class="endpoint-line"><span class="method">GET</span><span class="route">/v1/models</span></div>
+        <p class="short-note">Checks the header and returns one fixed model, <code>agnes</code>.</p>
+        <div class="code-panel">
+          <div class="code-panel-head">
+            <span>Request</span>
+            <button class="code-copy" type="button" data-copy-target="models-curl">Copy</button>
+          </div>
+          <pre><code id="models-curl">curl https://agnes.smqdev.xyz/v1/models \
+  -H "Authorization: Bearer $AGNES_TOKEN"</code></pre>
+        </div>
+      </div>
+
+      <div class="api-block" id="chat">
+        <div class="endpoint-line"><span class="method post">POST</span><span class="route">/v1/chat/completions</span></div>
+        <p class="short-note">Creates an Agnes conversation and returns an OpenAI-shaped completion. Only the last <code>user</code> message is forwarded, and there is no memory between calls 🧠</p>
+        <div class="table-wrap">
+          <table>
+            <caption>Body</caption>
+            <thead><tr><th scope="col">Field</th><th scope="col">Default</th><th scope="col">What it does</th></tr></thead>
+            <tbody>
+              <tr><td><code>model</code></td><td><code>"super"</code></td><td>Maps to Agnes <code>agent_type</code>. Costs credit.</td></tr>
+              <tr><td><code>messages</code></td><td><code>[]</code></td><td>Last <code>user</code> message becomes the query.</td></tr>
+              <tr><td><code>stream</code></td><td><code>false</code></td><td>True gives SSE chunks ending in <code>data: [DONE]</code>.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="tabs" role="tablist" aria-label="Chat completion examples">
+          <button class="tab" type="button" role="tab" id="tab-curl" aria-controls="panel-curl" aria-selected="true">cURL</button>
+          <button class="tab" type="button" role="tab" id="tab-python" aria-controls="panel-python" aria-selected="false">Python SDK</button>
+          <button class="tab" type="button" role="tab" id="tab-sse" aria-controls="panel-sse" aria-selected="false">SSE chunks</button>
+        </div>
+
+        <div class="code-panel" id="panel-curl" role="tabpanel" aria-labelledby="tab-curl">
+          <div class="code-panel-head">
+            <span>Buffered request and response</span>
+            <button class="code-copy" type="button" data-copy-target="chat-curl">Copy</button>
+          </div>
+          <pre><code id="chat-curl">curl https://agnes.smqdev.xyz/v1/chat/completions \
+  -H "Authorization: Bearer $AGNES_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"model":"super","stream":false,"messages":[{"role":"user","content":"hi"}]}'
+
+<span class="c-dim"># Response</span>
+{"id":"b1e7...","object":"chat.completion","created":1735689600,
+ "model":"super",
+ "choices":[{"index":0,"message":{"role":"assistant","content":"Hi!"},"finish_reason":"stop"}],
+ "usage":{"prompt_tokens":1,"completion_tokens":2,"total_tokens":3}}</code></pre>
+        </div>
+
+        <div class="code-panel" id="panel-python" role="tabpanel" aria-labelledby="tab-python" hidden>
+          <div class="code-panel-head">
+            <span>OpenAI Python SDK, streamed</span>
+            <button class="code-copy" type="button" data-copy-target="chat-python">Copy</button>
+          </div>
+          <pre><code id="chat-python">from openai import OpenAI
+
+client = OpenAI(
+    base_url="https://agnes.smqdev.xyz/v1",
+    api_key="&lt;your Agnes JWT&gt;",
+)
+resp = client.chat.completions.create(
+    model="super",
+    messages=[{"role": "user", "content": "explain tung tung tung sahur"}],
+    stream=True,
+)
+for chunk in resp:
+    print(chunk.choices[0].delta.content or "", end="")</code></pre>
+        </div>
+
+        <div class="code-panel" id="panel-sse" role="tabpanel" aria-labelledby="tab-sse" hidden>
+          <div class="code-panel-head">
+            <span>Stream wire format</span>
+            <button class="code-copy" type="button" data-copy-target="chat-sse">Copy</button>
+          </div>
+          <pre><code id="chat-sse">data: {"id":"b1e7...","object":"chat.completion.chunk","created":1735689600,"model":"super","choices":[{"index":0,"delta":{"role":"assistant"},"finish_reason":null}]}
+
+data: {"id":"b1e7...","object":"chat.completion.chunk","created":1735689600,"model":"super","choices":[{"index":0,"delta":{"content":"Tung tung tung sahur..."},"finish_reason":null}]}
+
+data: {"id":"b1e7...","object":"chat.completion.chunk","created":1735689600,"model":"super","choices":[{"index":0,"delta":{},"finish_reason":"stop"}]}
+
+data: [DONE]</code></pre>
+        </div>
+        <p class="short-note">📏 Usage numbers are rough character estimates, not provider token counts.</p>
+      </div>
+
+      <div class="api-block" id="errors">
+        <h3>Errors and limits 🔥</h3>
+        <div class="errors-layout">
+          <div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th scope="col">Status</th><th scope="col">Cause</th><th scope="col">Fix</th></tr></thead>
+                <tbody>
+                  <tr><td><code>401</code></td><td>Missing or expired JWT</td><td>Send a fresh token from <code>app.agnes-ai.com</code>.</td></tr>
+                  <tr><td><code>502</code></td><td>Agnes upstream error</td><td>Read <code>detail</code> for its <code>code</code> and <code>message</code>.</td></tr>
+                  <tr><td>Cut stream</td><td>Vercel hobby timeout near 60s</td><td>Shorter prompt, or a host with no limit.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="short-note">Streaming setup errors arrive as <code>data: {"error": "..."}</code> before <code>[DONE]</code>.</p>
+          </div>
+          <figure class="plate">
+            <img src="https://i.imgflip.com/wxica.jpg" alt="This Is Fine meme: a dog sitting in a burning room" width="580" height="282" loading="lazy" decoding="async">
+            <figcaption><strong>"The private API changed at 3am"</strong>this is fine 🐶🔥</figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RUN -->
+  <section class="section run-section" id="run">
+    <div class="container run-layout">
+      <div>
+        <h2>Run your own bridge 🛠️</h2>
+        <p class="lede">FastAPI + Uvicorn + Requests. Local or Vercel.</p>
+        <ol class="steps">
+          <li>
+            <span class="step-num" aria-hidden="true">1</span>
+            <div><h3>Grab your Agnes JWT 🔐</h3></div>
+          </li>
+          <li>
+            <span class="step-num" aria-hidden="true">2</span>
+            <div>
+              <h3>Clone and install</h3>
+              <div class="code-panel">
+                <div class="code-panel-head">
+                  <span>Shell</span>
+                  <button class="code-copy" type="button" data-copy-target="install-cmd">Copy</button>
+                </div>
+                <pre><code id="install-cmd">git clone https://github.com/shumaqueraza/agnesapi
+cd agnesapi
+pip install -r requirements.txt</code></pre>
+              </div>
+            </div>
+          </li>
+          <li>
+            <span class="step-num" aria-hidden="true">3</span>
+            <div>
+              <h3>Start and smoke test</h3>
+              <div class="code-panel">
+                <div class="code-panel-head">
+                  <span>Shell</span>
+                  <button class="code-copy" type="button" data-copy-target="serve-cmd">Copy</button>
+                </div>
+                <pre><code id="serve-cmd">uvicorn app:app --reload
+curl http://127.0.0.1:8000/v1/models -H "Authorization: Bearer $AGNES_TOKEN"</code></pre>
+              </div>
+            </div>
+          </li>
+          <li>
+            <span class="step-num" aria-hidden="true">4</span>
+            <div>
+              <h3>Ship it to Vercel 🚀</h3>
+              <div class="code-panel">
+                <div class="code-panel-head">
+                  <span>Shell</span>
+                  <button class="code-copy" type="button" data-copy-target="deploy-cmd">Copy</button>
+                </div>
+                <pre><code id="deploy-cmd">npx vercel</code></pre>
+              </div>
+            </div>
+          </li>
+        </ol>
+      </div>
+      <figure class="plate">
+        <img src="https://i.imgflip.com/26jxvz.jpg" alt="Gru's Plan meme with numbered steps" width="700" height="449" loading="lazy" decoding="async">
+        <figcaption><strong>The plan 😎</strong>1. JWT. 2. Uvicorn. 3. Profit (educational only).</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section" id="scope">
+    <div class="container">
+      <div class="scope">
+        <h2>Scope and disclaimer 😭</h2>
+        <p>Unofficial private API, educational purposes only. It can break without notice. Respect Agnes' terms, protect your JWT, do not resell access or bypass limits. No lawyers were consulted. Do not sue me. Pls.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <span>AgnesAPI. Built for curious developers 🧪</span>
+    <nav class="footer-links" aria-label="Footer navigation">
+      <a href="https://github.com/shumaqueraza/agnesapi" target="_blank" rel="noreferrer">GitHub</a>
+      <a href="https://app.agnes-ai.com/" target="_blank" rel="noreferrer">Agnes AI</a>
+      <a href="#home">Back to top</a>
+    </nav>
+  </div>
+</footer>
+
+<!-- CENTER FLOATING DOCK -->
+<nav class="dock" id="dock" aria-label="Section menu">
+  <a href="#home" data-tooltip="🏠 Home" data-section="home" aria-label="Home" aria-current="location">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9v12h14V9"/><path d="M9 21v-7h6v7"/></svg>
+  </a>
+  <a href="#how" data-tooltip="⚡ How it works" data-section="how" aria-label="How it works">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M7.5 6H13a4 4 0 0 1 0 8H11a4 4 0 0 0 0 8h5.5"/></svg>
+  </a>
+  <a href="#api" data-tooltip="🎛️ API reference" data-section="api" aria-label="API reference">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5"/><path d="m16 7 5 5-5 5"/><path d="m14 4-4 16"/></svg>
+  </a>
+  <a href="#run" data-tooltip="🛠️ Run it" data-section="run" aria-label="Run it">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="16" rx="3"/><path d="m7 9 3 3-3 3"/><path d="M13 15h4"/></svg>
+  </a>
+  <span class="dock-divider" aria-hidden="true"></span>
+  <a href="https://github.com/shumaqueraza/agnesapi" data-tooltip="🐙 GitHub" aria-label="GitHub repository" target="_blank" rel="noreferrer">
+    <svg viewBox="0 0 24 24" aria-hidden="true" style="fill:currentColor;stroke:none"><path d="M12 .8a11.2 11.2 0 0 0-3.54 21.83c.56.1.77-.24.77-.54v-2.1c-3.12.68-3.78-1.33-3.78-1.33-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.73 1.16 1.73 1.16 1 .72 2.44.51 3.04.39.1-.73.4-1.22.7-1.5-2.49-.28-5.1-1.24-5.1-5.53 0-1.22.44-2.22 1.16-3-.12-.28-.5-1.42.11-2.96 0 0 .95-.3 3.08 1.15a10.7 10.7 0 0 1 5.6 0c2.13-1.45 3.07-1.15 3.07-1.15.62 1.54.23 2.68.12 2.96.72.78 1.15 1.78 1.15 3 0 4.3-2.62 5.24-5.12 5.52.4.34.76 1.02.76 2.06v3.67c0 .3.2.65.78.54A11.2 11.2 0 0 0 12 .8Z"/></svg>
+  </a>
+</nav>
+
+<script>
+(function () {
+  var status = document.createElement('div');
+  status.setAttribute('role', 'status');
+  status.setAttribute('aria-live', 'polite');
+  status.style.cssText = 'position:absolute;left:-9999px;';
+  document.body.appendChild(status);
+
+  function fallbackCopy(text) {
+    var field = document.createElement('textarea');
+    field.value = text;
+    field.setAttribute('readonly', '');
+    field.style.cssText = 'position:fixed;top:-9999px;';
+    document.body.appendChild(field);
+    field.select();
+    var ok = document.execCommand('copy');
+    document.body.removeChild(field);
+    return ok;
+  }
+
+  document.querySelectorAll('.copy-small, .code-copy').forEach(function (button) {
+    button.addEventListener('click', function () {
+      var target = button.getAttribute('data-copy-target');
+      var node = target ? document.getElementById(target) : null;
+      var text = node ? node.textContent : button.getAttribute('data-copy');
+      if (!text) return;
+      function done(ok) {
+        button.textContent = ok ? 'Copied ✓' : 'Copy failed';
+        status.textContent = ok ? 'Copied to clipboard' : 'Could not copy to clipboard';
+        setTimeout(function () { button.textContent = 'Copy'; }, 1800);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { done(true); }, function () {
+          done(fallbackCopy(text));
+        });
+      } else {
+        done(fallbackCopy(text));
+      }
+    });
+  });
+
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      tabs.forEach(function (other) {
+        var selected = other === tab;
+        other.setAttribute('aria-selected', selected ? 'true' : 'false');
+        var panel = document.getElementById(other.getAttribute('aria-controls'));
+        if (panel) panel.hidden = !selected;
+      });
+    });
+  });
+
+  var dock = document.getElementById('dock');
+  var dockLinks = Array.prototype.slice.call(dock.querySelectorAll('a'));
+  if (window.matchMedia('(hover: hover)').matches) {
+    dock.addEventListener('pointermove', function (event) {
+      if (event.pointerType !== 'mouse') return;
+      dockLinks.forEach(function (link) {
+        var box = link.getBoundingClientRect();
+        var center = box.left + box.width / 2;
+        var distance = Math.abs(event.clientX - center);
+        var scale = Math.max(1, 1.26 - distance / 260);
+        link.style.transform = 'scale(' + scale.toFixed(3) + ') translateY(' + ((1 - scale) * 12).toFixed(1) + 'px)';
+      });
+    });
+    dock.addEventListener('pointerleave', function () {
+      dockLinks.forEach(function (link) { link.style.transform = ''; });
+    });
+  }
+
+  var sectionLinks = dockLinks.filter(function (link) { return link.hasAttribute('data-section'); });
+  var sections = sectionLinks.map(function (link) {
+    return document.getElementById(link.getAttribute('data-section'));
+  }).filter(Boolean);
+
+  function setActive(id) {
+    sectionLinks.forEach(function (link) {
+      if (link.getAttribute('data-section') === id) {
+        link.setAttribute('aria-current', 'location');
+      } else {
+        link.removeAttribute('aria-current');
+      }
+    });
+  }
+
+  if ('IntersectionObserver' in window) {
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) setActive(entry.target.id);
+      });
+    }, { rootMargin: '-30% 0px -50% 0px' });
+    sections.forEach(function (section) { observer.observe(section); });
+  }
+  sectionLinks.forEach(function (link) {
+    link.addEventListener('click', function () {
+      setActive(link.getAttribute('data-section'));
+    });
+  });
+
+  var sendButton = document.getElementById('send-test');
+  var monitor = document.getElementById('monitor');
+  var patchState = document.getElementById('patch-state');
+  var patchMeter = document.getElementById('patch-meter');
+  var packet = document.getElementById('packet');
+  var motion = document.getElementById('packet-motion');
+  var timerIds = [];
+
+  function clearTimers() {
+    timerIds.forEach(clearTimeout);
+    timerIds = [];
+  }
+
+  function write(lines) {
+    monitor.textContent = '';
+    lines.forEach(function (line) {
+      var span = document.createElement('span');
+      span.className = line[1] || 'mon-dim';
+      span.textContent = line[0] + '\n';
+      monitor.appendChild(span);
+    });
+  }
+
+  var demoLines = [
+    [ 'POST /v1/chat/completions  model: super', 'mon-yellow' ],
+    [ 'data: {"choices":[{"delta":{"role":"assistant"}}]}', 'mon-dim' ],
+    [ 'data: {"choices":[{"delta":{"content":"Tung tung tung sahur is an Indonesian brainrot meme about a wooden bat."}}]}', '' ],
+    [ 'data: {"choices":[{"delta":{},"finish_reason":"stop"}]}', 'mon-dim' ],
+    [ 'data: [DONE]', 'mon-yellow' ]
+  ];
+
+  sendButton.addEventListener('click', function () {
+    clearTimers();
+    patchState.textContent = 'SENDING';
+    patchMeter.textContent = 'prompt: tung tung tung sahur 🪵';
+    packet.setAttribute('opacity', '1');
+    if (motion && motion.beginElement) {
+      try { motion.beginElement(); } catch (e) {}
+    }
+    demoLines.forEach(function (_, index) {
+      timerIds.push(setTimeout(function () {
+        write(demoLines.slice(0, index + 1));
+        if (index === demoLines.length - 1) {
+          patchState.textContent = 'STREAMED ✓';
+          patchMeter.textContent = '200 OK + 4 chunks';
+          packet.setAttribute('opacity', '0');
+        }
+      }, index * 320));
+    });
+  });
+})();
+</script>
+</body>
+</html>
